@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ offer.title }}{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="page-header">
+        <a href="{{ path('offers') }}" class="btn btn-outline btn-sm">&larr; Retour aux offres</a>
+    </div>
+
+    <div class="offer-card" style="max-width:700px;margin:2rem auto;">
+        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem;">
+            <h1 style="margin:0;">{{ offer.title }}</h1>
+            {% if offer.status == 'draft' %}
+                <span style="font-size:.8rem;padding:.25rem .65rem;background:#f3f4f6;color:#6b7280;border-radius:1rem;">🔴 Brouillon</span>
+            {% elseif offer.status == 'pending_review' %}
+                <span style="font-size:.8rem;padding:.25rem .65rem;background:#dbeafe;color:#1e40af;border-radius:1rem;">🔵 En révision</span>
+            {% elseif offer.status == 'published' %}
+                <span style="font-size:.8rem;padding:.25rem .65rem;background:#d1fae5;color:#065f46;border-radius:1rem;">🟢 Publiée</span>
+            {% elseif offer.status == 'archived' %}
+                <span style="font-size:.8rem;padding:.25rem .65rem;background:#e5e7eb;color:#374151;border-radius:1rem;">🗄️ Archivée</span>
+            {% endif %}
+        </div>
+
+        {% if offer.tags %}
+            <div style="margin-bottom:1rem;">
+                {% for tag in offer.tags|split(',') %}
+                    <span style="display:inline-block;padding:.2rem .6rem;background:var(--primary-light, #e8f0fe);color:var(--primary);border-radius:1rem;font-size:.8rem;margin:.2rem;">{{ tag|trim }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div style="margin-bottom:1.5rem;line-height:1.7;">
+            {{ offer.description|nl2br }}
+        </div>
+
+        <div class="offer-meta" style="margin-bottom:1.5rem;">
+            <span>Publié le {{ offer.createdAt|date('d/m/Y') }}</span>
+            {% if offer.updatedAt != offer.createdAt %}
+                <span>&mdash; Modifié le {{ offer.updatedAt|date('d/m/Y') }}</span>
+            {% endif %}
+        </div>
+
+        <div class="btn-group">
+            {% if is_granted('ROLE_USER') and offer.status == 'published' %}
+                {% if app.user %}
+                    <a href="{{ path('add_candidature', {'id': offer.id}) }}" class="btn btn-primary">Postuler à cette offre</a>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter pour postuler</a>
+                {% endif %}
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                {% if offer.status == 'draft' %}
+                    <a href="{{ path('offer_transition', {'id': offer.id, 'transition': 'submit_for_review'}) }}" class="btn btn-primary">Soumettre pour révision</a>
+                    <a href="{{ path('offer_transition', {'id': offer.id, 'transition': 'archive'}) }}" class="btn btn-warning">Archiver</a>
+                {% elseif offer.status == 'pending_review' %}
+                    <a href="{{ path('offer_transition', {'id': offer.id, 'transition': 'publish'}) }}" class="btn btn-primary">Publier</a>
+                    <a href="{{ path('offer_transition', {'id': offer.id, 'transition': 'archive'}) }}" class="btn btn-warning">Archiver</a>
+                {% elseif offer.status == 'published' %}
+                    <a href="{{ path('offer_transition', {'id': offer.id, 'transition': 'archive'}) }}" class="btn btn-warning">Archiver</a>
+                {% endif %}
+                <a href="{{ path('edit_offer', {'id': offer.id}) }}" class="btn btn-outline btn-sm">Modifier</a>
+                <a href="{{ path('delete_offer', {'id': offer.id}) }}" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer cette offre ?')">Supprimer</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

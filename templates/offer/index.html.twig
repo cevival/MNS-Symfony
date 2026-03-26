@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une offre{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="form-wrap" style="max-width:600px;margin:2rem auto;">
+        <h1>Ajouter une offre</h1>
+        <div class="card">
+            {{ form(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

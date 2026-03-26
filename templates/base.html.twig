@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}MNS Offres{% endblock %}</title>
+        {% block stylesheets %}{% endblock %}
+        {% block javascripts %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% endblock %}
+    </head>
+    <body>
+        <nav class="navbar">
+            <a href="{{ app.user ? path('app_home') : path('app_login') }}" class="navbar-brand">MNS Offres</a>
+            {% if app.user %}
+                <a href="{{ path('offers') }}">Offres</a>
+                <a href="{{ path('candidatures') }}">Candidatures</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('add_offer') }}" style="color:var(--primary);">+ Offre</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}">Connexion</a>
+                <a href="{{ path('app_register') }}">Inscription</a>
+            {% endif %}
+        </nav>
+        {% for type, messages in app.flashes(['success','error','warning','info']) %}
+            {% for message in messages %}
+                <div style="margin:.75rem 1.5rem;padding:.75rem 1.25rem;border-radius:var(--radius);font-size:.9rem;
+                    {%- if type == 'success' %} background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;
+                    {%- elseif type == 'error' %} background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;
+                    {%- elseif type == 'warning' %} background:#fef3c7;color:#92400e;border:1px solid #fcd34d;
+                    {%- else %} background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+        {% block body %}{% endblock %}
+    </body>
+</html>

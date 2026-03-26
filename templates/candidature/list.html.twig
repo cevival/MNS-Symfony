@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes candidatures{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="page-header">
+        <h1>{{ isAdmin ? 'Toutes les candidatures' : 'Mes candidatures' }}</h1>
+        <a href="{{ path('offers') }}" class="btn btn-primary">+ Nouvelle candidature</a>
+    </div>
+    <div class="offer-grid">
+        {% for c in candidatures %}
+            <div class="offer-card">
+                <h2>{{ c.offer.title }}</h2>
+                <p>{{ c.message|slice(0, 200) }}{% if c.message|length > 200 %}…{% endif %}</p>
+                {% if c.fichierJoint %}
+                    <p style="font-size:.82rem;margin:.25rem 0;">
+                        <a href="{{ asset('uploads/' ~ c.fichierJoint) }}" target="_blank" style="color:var(--primary);text-decoration:none;">📎 Télécharger le fichier joint</a>
+                    </p>
+                {% endif %}
+                <div class="offer-meta">
+                    {% if isAdmin %}
+                        <span>Par : {{ c.user.email }}</span>
+                    {% endif %}
+                    <span>Créé le {{ c.createdAt|date('d/m/Y H:i') }}</span>
+                    <span>Modifié le {{ c.updatedAt|date('d/m/Y H:i') }}</span>
+                    <span>
+                        Statut :
+                        {% if c.status == 'pending' %}
+                            <strong style="color:orange;">⏳ En attente</strong>
+                        {% elseif c.status == 'reviewed' %}
+                            <strong style="color:blue;">🔍 En cours d'examen</strong>
+                        {% elseif c.status == 'accepted' %}
+                            <strong style="color:green;">✅ Acceptée</strong>
+                        {% elseif c.status == 'rejected' %}
+                            <strong style="color:red;">❌ Refusée</strong>
+                        {% else %}
+                            <strong>{{ c.status }}</strong>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="offer-actions">
+                    {% if isAdmin %}
+                        {% if c.status == 'pending' %}
+                            <a href="{{ path('candidature_transition', {'id': c.id, 'transition': 'to_review'}) }}" class="btn btn-outline btn-sm">🔍 Prendre en charge</a>
+                        {% endif %}
+                        {% if c.status == 'reviewed' %}
+                            <a href="{{ path('candidature_transition', {'id': c.id, 'transition': 'accept'}) }}" class="btn btn-sm" style="color:green;border-color:green;">✅ Accepter</a>
+                            <a href="{{ path('candidature_transition', {'id': c.id, 'transition': 'reject'}) }}" class="btn btn-sm" style="color:red;border-color:red;">❌ Refuser</a>
+                        {% endif %}
+                        <a href="{{ path('delete_candidature', {'id': c.id}) }}" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger-border);" onclick="return confirm('Supprimer cette candidature ?')">Supprimer</a>
+                    {% else %}
+                        <a href="{{ path('edit_candidature', {'id': c.id}) }}" class="btn btn-outline btn-sm">Modifier</a>
+                        <a href="{{ path('delete_candidature', {'id': c.id}) }}" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger-border);" onclick="return confirm('Supprimer cette candidature ?')">Supprimer</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <div class="empty">Aucune candidature pour l'instant.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

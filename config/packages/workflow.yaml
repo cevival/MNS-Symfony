@@ -1,0 +1,53 @@
+framework:
+    workflows:
+        candidacy_review:
+            type: "state_machine"
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: "method"
+                property: "status"
+            supports:
+                - App\Entity\Candidature
+            initial_marking: pending
+            places: # defining places manually is optional
+                - pending
+                - reviewed
+                - rejected
+                - accepted
+            transitions:
+                to_review:
+                    from: pending
+                    to: reviewed
+                accept:
+                    from: reviewed
+                    to: accepted
+                reject:
+                    from: reviewed
+                    to: rejected
+
+        offer_review:
+            type: "state_machine"
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: "method"
+                property: "status"
+            supports:
+                - App\Entity\Offer
+            initial_marking: draft
+            places: # defining places manually is optional
+                - draft
+                - pending_review
+                - published
+                - archived
+            transitions:
+                submit_for_review:
+                    from: draft
+                    to: pending_review
+                publish:
+                    from: pending_review
+                    to: published
+                archive:
+                    from: [draft, pending_review, published]
+                    to: archived

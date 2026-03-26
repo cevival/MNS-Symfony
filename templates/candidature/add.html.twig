@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Candidature{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div class="form-wrap" style="max-width:620px;margin:2rem auto;">
+        <h1>{{ candidature is defined and candidature.id ? 'Modifier la candidature' : 'Nouvelle candidature' }}</h1>
+        <div class="card">
+            {{ form_start(form) }}
+                {{ form_row(form.offer) }}
+                {{ form_row(form.message) }}
+                {{ form_row(form.fichierJoint) }}
+                <div class="btn-group">
+                    {{ form_widget(form.submit) }}
+                    <a href="{{ path('candidatures') }}" class="btn btn-outline">Annuler</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+{% endblock %}

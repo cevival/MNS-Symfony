@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block body %}
+<div class="container">
+    <div style="text-align:center;padding:3rem 1rem 2rem;">
+        <h1 style="font-size:2rem;font-weight:700;margin-bottom:.5rem;">Bienvenue{{ app.user ? ', ' ~ app.user.userIdentifier }}</h1>
+        <p style="color:var(--muted);font-size:1rem;margin-bottom:2rem;">Gérez vos offres et candidatures depuis cette interface.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;">
+        <a href="{{ path('offers') }}" style="text-decoration:none;">
+            <div class="card" style="text-align:center;cursor:pointer;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
+                <div style="font-size:2.2rem;margin-bottom:.75rem;">📋</div>
+                <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:.4rem;">Offres</h2>
+                <p style="color:var(--muted);font-size:.875rem;">Consultez toutes les offres disponibles.</p>
+            </div>
+        </a>
+
+        <a href="{{ path('candidatures') }}" style="text-decoration:none;">
+            <div class="card" style="text-align:center;cursor:pointer;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
+                <div style="font-size:2.2rem;margin-bottom:.75rem;">📁</div>
+                <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:.4rem;">Mes candidatures</h2>
+                <p style="color:var(--muted);font-size:.875rem;">Suivez vos candidatures en cours.</p>
+            </div>
+        </a>
+
+        {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('add_offer') }}" style="text-decoration:none;">
+            <div class="card" style="text-align:center;cursor:pointer;transition:box-shadow .15s;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,0,0,.1)'" onmouseout="this.style.boxShadow=''">
+                <div style="font-size:2.2rem;margin-bottom:.75rem;">➕</div>
+                <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:.4rem;">Créer une offre</h2>
+                <p style="color:var(--muted);font-size:.875rem;">Publiez une nouvelle offre.</p>
+            </div>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
